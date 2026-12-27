@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Waris Islam (Faraidh) Pro</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --primary-soft: #ccfbf1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent-bg: #f0fdfa;
+            --note-bg: #fffbeb;
+            --note-border: #d97706;
+            --note-text: #92400e;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #14b8a6;
+                --primary-dark: #2dd4bf;
+                --primary-soft: #134e4a;
+                --bg: #0f172a;
+                --card: #1e293b;
+                --text: #f1f5f9;
+                --muted: #94a3b8;
+                --border: #334155;
+                --accent-bg: #132a2e;
+                --note-bg: #29200b;
+                --note-border: #f59e0b;
+                --note-text: #fde68a;
+            }
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 14px; line-height: 1.5; }
+        .container { max-width: 960px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 20px; padding: 8px 0; }
+        header h1 { color: var(--primary); margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.5px; }
+        header p { color: var(--muted); margin: 0; font-size: 0.9rem; }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        h2 {
+            font-size: 1.08rem;
+            color: var(--primary-dark);
+            margin: 0 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+            font-weight: 700;
+            margin: 16px 0 8px;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 0.86rem; font-weight: 600; color: var(--text); }
+        input[type="number"], select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+        }
+        .hint { font-size: 0.76rem; color: var(--muted); }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 140px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+        .btn-secondary { background: #475569; }
+        .btn-excel { background: #15803d; }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary);
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .summary-item {
+            background: var(--accent-bg);
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .summary-item span { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+        .summary-item strong { font-size: 1.05rem; color: var(--primary-dark); white-space: nowrap; }
+
+        /* Pembungkus tabel agar TIDAK PERNAH melewati batas kartu */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            min-width: 560px;
+        }
+        th, td {
+            padding: 11px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th {
+            background: var(--accent-bg);
+            color: var(--primary-dark);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(20, 184, 166, 0.05); }
+        .text-right { text-align: right; white-space: nowrap; }
+        .note-box {
+            background: var(--note-bg);
+            border-left: 4px solid var(--note-border);
+            color: var(--note-text);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+        .hidden { display: none; }
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .card { padding: 14px; border-radius: 14px; }
+            header h1 { font-size: 1.4rem; }
+            .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .grid-1-mobile { grid-template-columns: 1fr; }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; color: #000; padding: 0; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+            .table-wrapper { overflow: visible; border: 1px solid #ccc; }
+            table { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Kalkulator Waris Islam (Faraidh)</h1>
+        <p>Lengkap dengan Kakek/Nenek, Cucu, Saudara Seayah/Seibu &amp; Ekspor Excel/PDF</p>
+    </header>
+
+    <div class="card no-print">
+        <h2>1. Data Harta Peninggalan (Tirkah)</h2>
+        <div class="grid grid-1-mobile">
+            <div class="form-group">
+                <label>Total Harta Kotor (Rp)</label>
+                <input type="number" id="hartaKotor" value="120000000" min="0">
+            </div>
+            <div class="form-group">
+                <label>Biaya Jenazah (Rp)</label>
+                <input type="number" id="biayaJenazah" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Total Hutang (Rp)</label>
+                <input type="number" id="hutang" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Wasiat (Rp) - Maks 1/3</label>
+                <input type="number" id="wasiat" value="0" min="0">
+                <span class="hint">Otomatis dibatasi maks. 1/3 sisa harta</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card no-print">
+        <h2>2. Data Pewaris &amp; Ahli Waris</h2>
+
+        <div class="section-label">Pasangan &amp; Orang Tua</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Jenis Kelamin Mayit</label>
+                <select id="genderMayit" onchange="togglePasangan()">
+                    <option value="L">Laki-laki (Almarhum)</option>
+                    <option value="P">Perempuan (Almarhumah)</option>
+                </select>
+            </div>
+            <div class="form-group" id="groupIstri">
+                <label>Jumlah Istri (0–4)</label>
+                <input type="number" id="jmlIstri" value="1" min="0" max="4">
+            </div>
+            <div class="form-group hidden" id="groupSuami">
+                <label>Status Suami</label>
+                <select id="adaSuami">
+                    <option value="1">Ada</option>
+                    <option value="0">Tidak Ada</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ayah Kandung</label>
+                <select id="adaAyah">
+                    <option value="1">Ada</option>
+                    <option value="0">Tidak Ada</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ibu Kandung</label>
+                <select id="adaIbu">
+                    <option value="1">Ada</option>
+                    <option value="0">Tidak Ada</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-label">Kakek &amp; Nenek (Leluhur)</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Kakek (Ayah dr Ayah)</label>
+                <select id="adaKakek">
+                    <option value="0">Tidak Ada</option>
+                    <option value="1">Ada</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nenek (dari Ibu)</label>
+                <select id="adaNenekIbu">
+                    <option value="0">Tidak Ada</option>
+                    <option value="1">Ada</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nenek (dari Ayah)</label>
+                <select id="adaNenekAyah">
+                    <option value="0">Tidak Ada</option>
+                    <option value="1">Ada</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-label">Keturunan (Anak &amp; Cucu)</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Anak Laki-laki</label>
+                <input type="number" id="jmlAnakL" value="1" min="0">
+            </div>
+            <div class="form-group">
+                <label>Anak Perempuan</label>
+                <input type="number" id="jmlAnakP" value="2" min="0">
+            </div>
+            <div class="form-group">
+                <label>Cucu L (dr Anak L)</label>
+                <input type="number" id="jmlCucuL" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Cucu P (dr Anak L)</label>
+                <input type="number" id="jmlCucuP" value="0" min="0">
+            </div>
+        </div>
+
+        <div class="section-label">Saudara (Kandung, Seayah, Seibu)</div>
+        <div class="grid">
+            <div class="form-group">
+                <label>Sdr. L Kandung</label>
+                <input type="number" id="jmlSdrKL" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Sdr. P Kandung</label>
+                <input type="number" id="jmlSdrKP" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Sdr. L Seayah</label>
+                <input type="number" id="jmlSdrAL" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Sdr. P Seayah</label>
+                <input type="number" id="jmlSdrAP" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>Sdr. Seibu (L/P)</label>
+                <input type="number" id="jmlSdrI" value="0" min="0">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn" onclick="hitungWaris()">Hitung Pembagian Waris</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="hasilCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <h2 style="border:none; margin:0; padding:0;">3. Hasil Perhitungan Faraidh</h2>
+            <span id="statusKasus" class="badge">Kasus Normal</span>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span>Harta Kotor</span>
+                <strong id="outKotor">Rp 0</strong>
+            </div>
+            <div class="summary-item">
+                <span>Total Pengurang</span>
+                <strong id="outPengurang">Rp 0</strong>
+            </div>
+            <div class="summary-item">
+                <span>Harta Bersih (Tirkah)</span>
+                <strong id="outBersih">Rp 0</strong>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ahli Waris</th>
+                        <th>Status / Bagian</th>
+                        <th class="text-right">Porsi (%)</th>
+                        <th class="text-right">Total Nominal</th>
+                        <th class="text-right">Per Orang</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelHasil"></tbody>
+            </table>
+        </div>
+
+        <div class="note-box hidden" id="catatanFiqih"></div>
+
+        <div class="btn-row no-print">
+            <button class="btn btn-excel" onclick="exportCSV()">Unduh Excel (CSV)</button>
+            <button class="btn btn-secondary" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let lastExportRows = [];
+
+    function togglePasangan() {
+        const g = document.getElementById('genderMayit').value;
+        document.getElementById('groupIstri').classList.toggle('hidden', g !== 'L');
+        document.getElementById('groupSuami').classList.toggle('hidden', g !== 'P');
+    }
+
+    function formatRp(num) {
+        return 'Rp\u00A0' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function valNum(id) {
+        return Math.max(0, parseInt(document.getElementById(id).value) || 0);
+    }
+
+    function hitungWaris() {
+        const kotor = Math.max(0, parseFloat(document.getElementById('hartaKotor').value) || 0);
+        const jenazah = Math.max(0, parseFloat(document.getElementById('biayaJenazah').value) || 0);
+        const hutang = Math.max(0, parseFloat(document.getElementById('hutang').value) || 0);
+        let wasiat = Math.max(0, parseFloat(document.getElementById('wasiat').value) || 0);
+
+        const sisaSetelahHutang = Math.max(0, kotor - jenazah - hutang);
+        const maksWasiat = sisaSetelahHutang / 3;
+        let catatan = [];
+
+        if (wasiat > maksWasiat) {
+            wasiat = maksWasiat;
+            catatan.push(`<strong>Wasiat Dibatasi:</strong> Melebihi 1/3 sisa harta sehingga disesuaikan menjadi maksimal ${formatRp(maksWasiat)}.`);
+        }
+
+        const bersih = Math.max(0, sisaSetelahHutang - wasiat);
+
+        const gender = document.getElementById('genderMayit').value;
+        const jmlIstri = gender === 'L' ? Math.min(4, valNum('jmlIstri')) : 0;
+        const adaSuami = gender === 'P' ? document.getElementById('adaSuami').value === '1' : false;
+        const adaAyah = document.getElementById('adaAyah').value === '1';
+        const adaIbu = document.getElementById('adaIbu').value === '1';
+        const adaKakekRaw = document.getElementById('adaKakek').value === '1';
+        const adaNenekIbuRaw = document.getElementById('adaNenekIbu').value === '1';
+        const adaNenekAyahRaw = document.getElementById('adaNenekAyah').value === '1';
+
+        const jmlAnakL = valNum('jmlAnakL');
+        const jmlAnakP = valNum('jmlAnakP');
+        const jmlCucuLRaw = valNum('jmlCucuL');
+        const jmlCucuPRaw = valNum('jmlCucuP');
+
+        const jmlSdrKLRaw = valNum('jmlSdrKL');
+        const jmlSdrKPRaw = valNum('jmlSdrKP');
+        const jmlSdrALRaw = valNum('jmlSdrAL');
+        const jmlSdrAPRaw = valNum('jmlSdrAP');
+        const jmlSdrIRaw = valNum('jmlSdrI');
+
+        // Logika Hijab Hirman
+        const adaKakek = adaKakekRaw && !adaAyah;
+        if (adaKakekRaw && adaAyah) catatan.push("<strong>Hijab:</strong> Kakek terhalang oleh Ayah.");
+
+        const adaNenekIbu = adaNenekIbuRaw && !adaIbu;
+        const adaNenekAyah = adaNenekAyahRaw && !adaIbu && !adaAyah;
+        if ((adaNenekIbuRaw && adaIbu) || (adaNenekAyahRaw && (adaIbu || adaAyah))) {
+            catatan.push("<strong>Hijab:</strong> Nenek terhalang oleh Ibu (dan nenek dari ayah juga terhalang oleh Ayah).");
+        }
+        const jmlNenekAktif = (adaNenekIbu ? 1 : 0) + (adaNenekAyah ? 1 : 0);
+
+        const jmlCucuL = jmlAnakL === 0 ? jmlCucuLRaw : 0;
+        const jmlCucuP = jmlAnakL === 0 ? jmlCucuPRaw : 0;
+        if (jmlAnakL > 0 && (jmlCucuLRaw + jmlCucuPRaw) > 0) {
+            catatan.push("<strong>Hijab:</strong> Cucu terhalang oleh Anak Laki-laki.");
+        }
+
+        const adaCabang = (jmlAnakL + jmlAnakP + jmlCucuL + jmlCucuP) > 0;
+        const adaCabangL = (jmlAnakL + jmlCucuL) > 0;
+        const adaAyahKakek = adaAyah || adaKakek;
+
+        // Saudara terhijab oleh Ayah, Kakek (Jumhur Hanafi/pendapat kuat praktis), atau Cabang Laki-laki
+        const sdrKTerhijab = adaAyahKakek || adaCabangL;
+        const jmlSdrKL = sdrKTerhijab ? 0 : jmlSdrKLRaw;
+        const jmlSdrKP = sdrKTerhijab ? 0 : jmlSdrKPRaw;
+
+        // Saudara Seayah terhijab juga oleh Sdr L Kandung atau Sdr P Kandung yang menjadi Ashabah ma'al Ghair
+        const sdrPMaalGhair = !sdrKTerhijab && (jmlAnakP + jmlCucuP) > 0 && jmlSdrKP > 0 && jmlSdrKL === 0;
+        const sdrATerhijab = sdrKTerhijab || jmlSdrKL > 0 || sdrPMaalGhair;
+        const jmlSdrAL = sdrATerhijab ? 0 : jmlSdrALRaw;
+        const jmlSdrAP = sdrATerhijab ? 0 : jmlSdrAPRaw;
+
+        // Saudara Seibu terhijab oleh Ayah, Kakek, atau Cabang (anak/cucu L atau P)
+        const sdrITerhijab = adaAyahKakek || adaCabang;
+        const jmlSdrI = sdrITerhijab ? 0 : jmlSdrIRaw;
+
+        if (sdrKTerhijab && (jmlSdrKLRaw + jmlSdrKPRaw) > 0) catatan.push("<strong>Hijab:</strong> Saudara Kandung terhalang oleh Ayah/Kakek atau keturunan laki-laki.");
+        if (sdrATerhijab && (jmlSdrALRaw + jmlSdrAPRaw) > 0) catatan.push("<strong>Hijab:</strong> Saudara Seayah terhalang.");
+        if (sdrITerhijab && jmlSdrIRaw > 0) catatan.push("<strong>Hijab:</strong> Saudara Seibu terhalang oleh Ayah/Kakek atau adanya anak/cucu.");
+
+        const totalSdrAktif = jmlSdrKLRaw + jmlSdrKPRaw + jmlSdrALRaw + jmlSdrAPRaw + jmlSdrIRaw;
+
+        let fardh = {};
+        let keterangan = {};
+
+        // Cek Umariyyatain
+        const isUmariyyatain = ((adaSuami || jmlIstri > 0) && adaAyah && adaIbu && !adaCabang && totalSdrAktif < 2);
+        if (isUmariyyatain) {
+            catatan.push("<strong>Kasus Umariyyatain:</strong> Ibu mendapat 1/3 dari <em>sisa harta</em> setelah pasangan, dan Ayah mengambil sisa (Ashabah).");
+            if (adaSuami) {
+                fardh['Suami'] = 1/2; keterangan['Suami'] = '1/2 (Fardh)';
+                fardh['Ibu'] = (1 - 1/2) * (1/3); keterangan['Ibu'] = '1/3 Sisa';
+                fardh['Ayah'] = 1 - fardh['Suami'] - fardh['Ibu']; keterangan['Ayah'] = 'Ashabah (Sisa)';
+            } else {
+                fardh['Istri'] = 1/4; keterangan['Istri'] = '1/4 (Fardh)';
+                fardh['Ibu'] = (1 - 1/4) * (1/3); keterangan['Ibu'] = '1/3 Sisa';
+                fardh['Ayah'] = 1 - fardh['Istri'] - fardh['Ibu']; keterangan['Ayah'] = 'Ashabah (Sisa)';
+            }
+            const jmlMap = { 'Suami': 1, 'Istri': jmlIstri, 'Ibu': 1, 'Ayah': 1 };
+            tampilkanHasil(kotor, jenazah+hutang+wasiat, bersih, fardh, keterangan, jmlMap, "Umariyyatain", catatan);
+            return;
+        }
+
+        // Ashabul Furudh Standar
+        if (adaSuami) {
+            fardh['Suami'] = adaCabang ? 1/4 : 1/2;
+            keterangan['Suami'] = adaCabang ? '1/4 (Ada cabang)' : '1/2 (Tanpa cabang)';
+        }
+        if (jmlIstri > 0) {
+            fardh['Istri'] = adaCabang ? 1/8 : 1/4;
+            keterangan['Istri'] = adaCabang ? '1/8 (Ada cabang)' : '1/4 (Tanpa cabang)';
+        }
+        if (adaIbu) {
+            const ibuSeperEnam = adaCabang || totalSdrAktif >= 2;
+            fardh['Ibu'] = ibuSeperEnam ? 1/6 : 1/3;
+            keterangan['Ibu'] = ibuSeperEnam ? '1/6 (Cabang/≥2 sdr)' : '1/3';
+        }
+        if (jmlNenekAktif > 0) {
+            fardh['Nenek'] = 1/6;
+            keterangan['Nenek'] = jmlNenekAktif > 1 ? '1/6 (Berbagi)' : '1/6 (Fardh)';
+        }
+        if (adaAyah && adaCabang) {
+            fardh['Ayah'] = 1/6;
+            keterangan['Ayah'] = '1/6 (Ada cabang)';
+        }
+        if (adaKakek && adaCabang) {
+            fardh['Kakek'] = 1/6;
+            keterangan['Kakek'] = '1/6 (Ada cabang)';
+        }
+
+        // Anak Perempuan
+        if (jmlAnakP > 0 && jmlAnakL === 0) {
+            fardh['Anak Perempuan'] = jmlAnakP === 1 ? 1/2 : 2/3;
+            keterangan['Anak Perempuan'] = jmlAnakP === 1 ? '1/2 (Tunggal)' : '2/3 (Berbagi)';
+        }
+        // Cucu Perempuan (jika tidak ada Anak Laki-laki & tidak jadi ashabah bersama Cucu L)
+        if (jmlAnakL === 0 && jmlCucuL === 0 && jmlCucuP > 0) {
+            if (jmlAnakP === 0) {
+                fardh['Cucu Perempuan'] = jmlCucuP === 1 ? 1/2 : 2/3;
+                keterangan['Cucu Perempuan'] = jmlCucuP === 1 ? '1/2 (Tunggal)' : '2/3 (Berbagi)';
+            } else if (jmlAnakP === 1) {
+                fardh['Cucu Perempuan'] = 1/6;
+                keterangan['Cucu Perempuan'] = '1/6 (Takmilah 2/3)';
+            } else {
+                catatan.push("<strong>Hijab:</strong> Cucu Perempuan terhalang karena sudah ada ≥2 Anak Perempuan (menggenapi 2/3).");
+            }
+        }
+        // Saudara Seibu
+        if (jmlSdrI > 0) {
+            fardh['Saudara Seibu'] = jmlSdrI === 1 ? 1/6 : 1/3;
+            keterangan['Saudara Seibu'] = jmlSdrI === 1 ? '1/6 (Kalalah)' : '1/3 (Sama rata)';
+        }
+        // Saudara Perempuan Kandung (jika tidak ada cabang & tidak ada Sdr L Kandung)
+        if (!sdrKTerhijab && !adaCabang && jmlSdrKL === 0 && jmlSdrKP > 0) {
+            fardh['Sdr. P Kandung'] = jmlSdrKP === 1 ? 1/2 : 2/3;
+            keterangan['Sdr. P Kandung'] = jmlSdrKP === 1 ? '1/2 (Kalalah)' : '2/3 (Berbagi)';
+        }
+        // Saudara Perempuan Seayah
+        if (!sdrATerhijab && !adaCabang && jmlSdrAL === 0 && jmlSdrAP > 0) {
+            if (jmlSdrKP === 0) {
+                fardh['Sdr. P Seayah'] = jmlSdrAP === 1 ? 1/2 : 2/3;
+                keterangan['Sdr. P Seayah'] = jmlSdrAP === 1 ? '1/2 (Kalalah)' : '2/3 (Berbagi)';
+            } else if (jmlSdrKP === 1) {
+                fardh['Sdr. P Seayah'] = 1/6;
+                keterangan['Sdr. P Seayah'] = '1/6 (Takmilah 2/3)';
+            }
+        }
+
+        // Hitung Sisa & Ashabah
+        let totalFardh = Object.values(fardh).reduce((a, b) => a + b, 0);
+        let sisa = 1 - totalFardh;
+        let adaAshabah = false;
+
+        if (sisa > 0.00001) {
+            if (jmlAnakL > 0) {
+                adaAshabah = true;
+                const ts = (jmlAnakL * 2) + jmlAnakP;
+                fardh['Anak Laki-laki'] = sisa * ((jmlAnakL * 2) / ts);
+                keterangan['Anak Laki-laki'] = jmlAnakP > 0 ? 'Ashabah bil Ghair (2:1)' : 'Ashabah bin Nafsi';
+                if (jmlAnakP > 0) {
+                    fardh['Anak Perempuan'] = sisa * (jmlAnakP / ts);
+                    keterangan['Anak Perempuan'] = 'Ashabah bil Ghair (2:1)';
+                }
+            } else if (jmlCucuL > 0) {
+                adaAshabah = true;
+                const ts = (jmlCucuL * 2) + jmlCucuP;
+                fardh['Cucu Laki-laki'] = sisa * ((jmlCucuL * 2) / ts);
+                keterangan['Cucu Laki-laki'] = jmlCucuP > 0 ? 'Ashabah bil Ghair (2:1)' : 'Ashabah bin Nafsi';
+                if (jmlCucuP > 0) {
+                    fardh['Cucu Perempuan'] = sisa * (jmlCucuP / ts);
+                    keterangan['Cucu Perempuan'] = 'Ashabah bil Ghair (2:1)';
+                }
+            } else if (adaAyah) {
+                adaAshabah = true;
+                fardh['Ayah'] = (fardh['Ayah'] || 0) + sisa;
+                keterangan['Ayah'] = adaCabang ? '1/6 + Sisa (Ashabah)' : 'Ashabah bin Nafsi';
+            } else if (adaKakek) {
+                adaAshabah = true;
+                fardh['Kakek'] = (fardh['Kakek'] || 0) + sisa;
+                keterangan['Kakek'] = adaCabang ? '1/6 + Sisa (Ashabah)' : 'Ashabah bin Nafsi';
+            } else if (sdrPMaalGhair) {
+                adaAshabah = true;
+                fardh['Sdr. P Kandung'] = sisa;
+                keterangan['Sdr. P Kandung'] = "Ashabah ma'al Ghair";
+            } else if (jmlSdrKL > 0) {
+                adaAshabah = true;
+                const ts = (jmlSdrKL * 2) + jmlSdrKP;
+                fardh['Sdr. L Kandung'] = sisa * ((jmlSdrKL * 2) / ts);
+                keterangan['Sdr. L Kandung'] = jmlSdrKP > 0 ? 'Ashabah bil Ghair (2:1)' : 'Ashabah bin Nafsi';
+                if (jmlSdrKP > 0) {
+                    fardh['Sdr. P Kandung'] = sisa * (jmlSdrKP / ts);
+                    keterangan['Sdr. P Kandung'] = 'Ashabah bil Ghair (2:1)';
+                }
+            } else if (jmlSdrAL > 0) {
+                adaAshabah = true;
+                const ts = (jmlSdrAL * 2) + jmlSdrAP;
+                fardh['Sdr. L Seayah'] = sisa * ((jmlSdrAL * 2) / ts);
+                keterangan['Sdr. L Seayah'] = jmlSdrAP > 0 ? 'Ashabah bil Ghair (2:1)' : 'Ashabah bin Nafsi';
+                if (jmlSdrAP > 0) {
+                    fardh['Sdr. P Seayah'] = sisa * (jmlSdrAP / ts);
+                    keterangan['Sdr. P Seayah'] = 'Ashabah bil Ghair (2:1)';
+                }
+            }
+        }
+
+        // Cek 'Aul dan Radd
+        let statusKasus = "Kasus Normal";
+        totalFardh = Object.values(fardh).reduce((a, b) => a + b, 0);
+
+        if (totalFardh > 1.00001) {
+            statusKasus = "Kasus 'Aul";
+            catatan.push("<strong>Kasus 'Aul:</strong> Total bagian melebihi 100%, sehingga semua bagian diturunkan secara proporsional.");
+            for (let k in fardh) fardh[k] /= totalFardh;
+        } else if (!adaAshabah && totalFardh < 0.99999 && totalFardh > 0) {
+            statusKasus = "Kasus Radd";
+            const pKey = adaSuami ? 'Suami' : (jmlIstri > 0 ? 'Istri' : null);
+            const bagP = pKey ? fardh[pKey] : 0;
+            const totNonP = totalFardh - bagP;
+            const sisaRadd = 1 - bagP;
+            if (totNonP > 0) {
+                catatan.push("<strong>Kasus Radd:</strong> Sisa harta dikembalikan proporsional ke Ashabul Furudh selain pasangan.");
+                for (let k in fardh) {
+                    if (k !== pKey) {
+                        fardh[k] = (fardh[k] / totNonP) * sisaRadd;
+                        keterangan[k] += ' + Radd';
+                    }
+                }
+            } else {
+                catatan.push("<strong>Sisa Baitul Mal:</strong> Hanya ada pasangan; sisa diserahkan ke Baitul Mal / kemaslahatan umat.");
+            }
+        }
+
+        const jmlMap = {
+            'Suami': 1, 'Istri': jmlIstri, 'Ayah': 1, 'Ibu': 1,
+            'Kakek': 1, 'Nenek': jmlNenekAktif,
+            'Anak Laki-laki': jmlAnakL, 'Anak Perempuan': jmlAnakP,
+            'Cucu Laki-laki': jmlCucuL, 'Cucu Perempuan': jmlCucuP,
+            'Sdr. L Kandung': jmlSdrKL, 'Sdr. P Kandung': jmlSdrKP,
+            'Sdr. L Seayah': jmlSdrAL, 'Sdr. P Seayah': jmlSdrAP,
+            'Saudara Seibu': jmlSdrI
+        };
+
+        tampilkanHasil(kotor, jenazah+hutang+wasiat, bersih, fardh, keterangan, jmlMap, statusKasus, catatan);
+    }
+
+    function tampilkanHasil(kotor, pengurang, bersih, fardh, keterangan, jmlMap, statusKasus, catatan) {
+        document.getElementById('outKotor').textContent = formatRp(kotor);
+        document.getElementById('outPengurang').textContent = formatRp(pengurang);
+        document.getElementById('outBersih').textContent = formatRp(bersih);
+        document.getElementById('statusKasus').textContent = statusKasus;
+
+        const tbody = document.getElementById('tabelHasil');
+        tbody.innerHTML = '';
+        lastExportRows = [['Ahli Waris', 'Jumlah', 'Status/Bagian', 'Porsi (%)', 'Total Nominal (Rp)', 'Per Orang (Rp)']];
+
+        for (let key in fardh) {
+            const porsi = fardh[key];
+            if (porsi <= 0) continue;
+            const jml = jmlMap[key] || 1;
+            const totalNom = porsi * bersih;
+            const perOrg = totalNom / jml;
+
+            lastExportRows.push([key, jml, keterangan[key], (porsi*100).toFixed(2)+'%', Math.round(totalNom), Math.round(perOrg)]);
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${key}</strong>${jml > 1 ? `<br><span class="hint">${jml} orang</span>` : ''}</td>
+                <td>${keterangan[key]}</td>
+                <td class="text-right">${(porsi * 100).toFixed(2)}%</td>
+                <td class="text-right">${formatRp(totalNom)}</td>
+                <td class="text-right"><strong>${formatRp(perOrg)}</strong></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        const noteEl = document.getElementById('catatanFiqih');
+        if (catatan.length > 0) {
+            noteEl.innerHTML = catatan.join('<br>');
+            noteEl.classList.remove('hidden');
+        } else {
+            noteEl.classList.add('hidden');
+        }
+
+        document.getElementById('hasilCard').classList.remove('hidden');
+        document.getElementById('hasilCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function exportCSV() {
+        if (lastExportRows.length <= 1) return;
+        const csv = lastExportRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hasil-waris-faraidh.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>
